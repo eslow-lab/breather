@@ -11,6 +11,12 @@ import { SessionControls } from './SessionControls';
 import { SessionComplete } from './SessionComplete';
 import { X, Volume2, VolumeX } from 'lucide-react';
 
+/** crypto.randomUUID only exists on HTTPS; fall back so ending a session never crashes on plain HTTP. */
+function newSessionId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 interface BreathingSessionProps {
   exercise: ExerciseDefinition;
   protocol: Protocol;
@@ -113,7 +119,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
     if (state && state.status !== 'completed' && state.totalElapsed > 0) {
       abortRecordedRef.current = true;
       onAbortSession({
-        id: crypto.randomUUID(),
+        id: newSessionId(),
         timestamp: Date.now(),
         exerciseId: exercise.id,
         exerciseName: exercise.name,

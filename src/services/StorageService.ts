@@ -18,7 +18,9 @@ export class StorageService {
     try {
       const raw = localStorage.getItem(PREFS_KEY);
       if (!raw) return DEFAULT_PREFERENCES;
-      return { ...DEFAULT_PREFERENCES, ...JSON.parse(raw) };
+      const parsed: unknown = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return DEFAULT_PREFERENCES;
+      return { ...DEFAULT_PREFERENCES, ...(parsed as Partial<UserPreferences>) };
     } catch {
       return DEFAULT_PREFERENCES;
     }
