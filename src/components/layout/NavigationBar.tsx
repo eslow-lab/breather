@@ -39,7 +39,7 @@ export const NavigationBar: React.FC<NavigationBarProps> = ({
               aria-current={isActive ? 'page' : undefined}
               className={`flex flex-col items-center py-1.5 px-3 rounded-xl transition-all ${
                 isActive
-                  ? 'text-[var(--color-accent)] font-medium scale-105'
+                  ? 'text-[var(--color-accent)] font-semibold'
                   : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
               }`}
             >

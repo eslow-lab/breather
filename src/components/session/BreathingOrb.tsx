@@ -1,17 +1,89 @@
 import React, { useEffect, useState } from 'react';
 import { EnginePhaseState } from '../../types/engine';
+import { PhaseDefinition, PhaseType } from '../../types/exercise';
 
 interface BreathingOrbProps {
   phaseState: EnginePhaseState | null;
+  /** All phases of the running protocol, so the orb knows where the previous phase left it. */
+  phases?: PhaseDefinition[];
   reducedMotion?: boolean;
 }
+
+/** Orb size (as a fraction of its full size) at the emptiest and fullest moments. */
+export const ORB_MIN = 0.6;
+export const ORB_MAX = 1.0;
+/** visualScale values in the exercise data run from 0.4 (empty) to 1.0 (full). */
+const DATA_MIN = 0.4;
+const DATA_MAX = 1.0;
+/** Size used when the person asks for reduced motion: nothing grows or shrinks. */
+const REDUCED_SCALE = 0.8;
 
 function getSystemReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, reducedMotion = false }) => {
+/** Maps a phase's visualScale (0.4–1.0) onto the orb's own range. */
+function toOrbScale(visualScale: number): number {
+  const t = Math.min(1, Math.max(0, (visualScale - DATA_MIN) / (DATA_MAX - DATA_MIN)));
+  return ORB_MIN + (ORB_MAX - ORB_MIN) * t;
+}
+
+/** Breathing is not linear: it starts gently, flows, and settles. Sine ease-in-out. */
+export function easeBreath(t: number): number {
+  const c = Math.min(1, Math.max(0, t));
+  return 0.5 - 0.5 * Math.cos(Math.PI * c);
+}
+
+/**
+ * Size the orb should reach by the end of each phase.
+ * Inhale/exhale use the data's visualScale (or a sensible default).
+ * Hold/pause never change size: they keep whatever the previous phase reached,
+ * so a hold can never make the orb jump.
+ */
+export function phaseTargets(phases: PhaseDefinition[]): number[] {
+  const targets: number[] = new Array(phases.length);
+  const defaultFor = (id: PhaseType) => (id === 'inhale' ? ORB_MAX : ORB_MIN);
+
+  // Where the cycle ends is where the next cycle begins: find the last
+  // inhale/exhale so holds at the start of a cycle know their size.
+  let carried = ORB_MIN;
+  for (let i = phases.length - 1; i >= 0; i--) {
+    const p = phases[i];
+    if (p.id === 'inhale' || p.id === 'exhale') {
+      carried = p.visualScale !== undefined ? toOrbScale(p.visualScale) : defaultFor(p.id);
+      break;
+    }
+  }
+
+  for (let i = 0; i < phases.length; i++) {
+    const p = phases[i];
+    if (p.id === 'inhale' || p.id === 'exhale') {
+      carried = p.visualScale !== undefined ? toOrbScale(p.visualScale) : defaultFor(p.id);
+    }
+    targets[i] = carried;
+  }
+  return targets;
+}
+
+/** Orb scale at a given moment: from where the previous phase ended to this phase's target. */
+export function orbScaleAt(phases: PhaseDefinition[], phaseIndex: number, progress: number): number {
+  if (phases.length === 0) return ORB_MIN;
+  const targets = phaseTargets(phases);
+  const i = Math.min(Math.max(0, phaseIndex), phases.length - 1);
+  const from = targets[(i - 1 + phases.length) % phases.length];
+  const to = targets[i];
+  return from + (to - from) * easeBreath(progress);
+}
+
+const PHASE_COLOR: Record<PhaseType, string> = {
+  inhale: 'var(--phase-inhale)',
+  hold: 'var(--phase-hold)',
+  exhale: 'var(--phase-exhale)',
+  pause: 'var(--phase-pause)',
+};
+
+export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, reducedMotion = false }) => {
   const [systemReducedMotion, setSystemReducedMotion] = useState(getSystemReducedMotion);
 
   useEffect(() => {
@@ -27,64 +99,44 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, reducedM
 
   if (!phaseState) {
     return (
-      <div className="w-64 h-64 rounded-full bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-center">
-        <span className="text-[var(--text-muted)] text-sm">Preparando...</span>
+      <div className="orb-stage mt-6 mb-20">
+        <div className="orb-body" style={{ transform: `scale(${REDUCED_SCALE})`, ['--orb-color' as string]: 'var(--phase-pause)' }} />
+        <div className="orb-label">
+          <span className="text-sm text-[var(--text-muted)]">Preparando…</span>
+        </div>
       </div>
     );
   }
 
-  const { definition, remainingInPhase, progressInPhase } = phaseState;
-  const phaseType = definition.id;
-  const minScale = 0.55;
-  const maxScale = 1.0;
-  let scale = 1.0;
+  const { definition, remainingInPhase, progressInPhase, phaseIndex } = phaseState;
+  const sequence = phases && phases.length > 0 ? phases : [definition];
+  const index = phases && phases.length > 0 ? phaseIndex : 0;
 
-  if (phaseType === 'inhale') scale = minScale + (maxScale - minScale) * progressInPhase;
-  else if (phaseType === 'hold') scale = maxScale;
-  else if (phaseType === 'exhale') scale = maxScale - (maxScale - minScale) * progressInPhase;
-  else scale = minScale;
-
-  const finalScale = effectiveReducedMotion
-    ? (phaseType === 'inhale' || phaseType === 'hold' ? 0.85 : 0.7)
-    : scale;
-
-  const getPhaseStyles = () => {
-    switch (phaseType) {
-      case 'inhale':
-        return { bg: 'bg-emerald-800/10 dark:bg-emerald-400/10', border: 'border-emerald-600/40 dark:border-emerald-400/50', text: 'text-emerald-800 dark:text-emerald-300', glow: 'orb-glow-inhale', ring: 'border-emerald-500/30' };
-      case 'hold':
-        return { bg: 'bg-amber-800/10 dark:bg-amber-400/10', border: 'border-amber-600/40 dark:border-amber-400/50', text: 'text-amber-800 dark:text-amber-300', glow: 'orb-glow-hold', ring: 'border-amber-500/30' };
-      case 'exhale':
-        return { bg: 'bg-sky-800/10 dark:bg-sky-400/10', border: 'border-sky-600/40 dark:border-sky-400/50', text: 'text-sky-800 dark:text-sky-300', glow: 'orb-glow-exhale', ring: 'border-sky-500/30' };
-      case 'pause':
-      default:
-        return { bg: 'bg-slate-800/10 dark:bg-slate-400/10', border: 'border-slate-600/40 dark:border-slate-400/50', text: 'text-slate-800 dark:text-slate-300', glow: 'shadow-sm', ring: 'border-slate-500/20' };
-    }
-  };
-
-  const style = getPhaseStyles();
-  const secondsDisplay = Math.ceil(remainingInPhase);
+  const scale = effectiveReducedMotion ? REDUCED_SCALE : orbScaleAt(sequence, index, progressInPhase);
+  const color = PHASE_COLOR[definition.id] ?? PHASE_COLOR.pause;
+  const secondsDisplay = Math.max(0, Math.ceil(remainingInPhase));
 
   return (
-    <div className="relative flex flex-col items-center justify-center my-8">
-      <div
-        className="absolute w-72 h-72 sm:w-80 sm:h-80 rounded-full border pointer-events-none"
-        style={{
-          transform: `scale(${finalScale * 1.15})`,
-          opacity: effectiveReducedMotion ? 0.3 : 0.4 + progressInPhase * 0.3,
-        }}
-      />
+    <div
+      className={`orb-stage mt-6 mb-20 ${effectiveReducedMotion ? 'orb-reduced' : ''}`}
+      style={{ ['--orb-color' as string]: color }}
+      data-phase={definition.id}
+      data-testid="breathing-orb"
+    >
+      {/* Halo and body only change size; colour fades slowly between phases. */}
+      <div className="orb-halo" style={{ transform: `scale(${scale * 1.12})` }} aria-hidden="true" />
+      <div className="orb-body" style={{ transform: `scale(${scale})` }} aria-hidden="true" />
 
-      <div
-        className={`w-64 h-64 sm:w-72 sm:h-72 rounded-full border-2 ${style.border} ${style.bg} ${style.glow} backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center shadow-xl ${effectiveReducedMotion ? '' : 'transition-transform duration-100 ease-out'}`}
-        style={{ transform: `scale(${finalScale})` }}
-      >
-        <span className={`text-xs uppercase tracking-widest font-semibold mb-1 ${style.text}`}>{definition.label}</span>
-        <span className="text-5xl sm:text-6xl font-light tracking-tighter text-[var(--text-primary)] my-2 font-mono">
+      {/* Reading text never moves: it sits still on top of the orb. */}
+      <div className="orb-label">
+        <span className="font-mono text-xs uppercase tracking-[0.08em] font-bold text-[var(--orb-color)]">{definition.label}</span>
+        <span className="font-mono text-5xl sm:text-6xl font-light tracking-tight text-[var(--text-primary)] my-2 tabular-nums" aria-hidden="true">
           {secondsDisplay < 10 ? `0${secondsDisplay}` : secondsDisplay}
         </span>
-        <p className="text-xs text-[var(--text-secondary)] max-w-[180px] leading-relaxed line-clamp-2 mt-1">{definition.instruction}</p>
       </div>
+
+      {/* Instruction lives under the orb so it never overflows a small circle. */}
+      <p className="orb-instruction text-sm text-[var(--text-secondary)] leading-snug" aria-live="polite">{definition.instruction}</p>
     </div>
   );
 };

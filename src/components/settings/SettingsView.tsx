@@ -140,8 +140,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         </div>
 
         {/* Privacy & Data Pledge */}
-        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-3xl p-5 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+        <div className="bg-[var(--color-accent-light)] border border-[var(--border-subtle)] rounded-3xl p-5 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
           <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
             <strong className="text-[var(--text-primary)] block font-semibold mb-0.5">
               Privacidad de Diseño (Privacy-by-Design)
@@ -153,7 +153,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {/* Danger Zone */}
         <button
           onClick={handleClear}
-          className="w-full py-3.5 px-4 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-medium border border-red-500/20 hover:bg-red-500/20 transition-all flex items-center justify-center gap-2"
+          className="w-full py-3.5 px-4 rounded-2xl bg-[var(--danger-soft)] text-[var(--danger)] text-xs font-medium border border-[var(--danger-line)] hover:bg-[var(--danger-soft)] transition-all flex items-center justify-center gap-2"
         >
           <Trash2 className="w-4 h-4" />
           Restablecer Datos Locales

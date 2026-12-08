@@ -56,10 +56,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={toggleTheme}
             aria-label={`Cambiar a modo ${preferences.theme === 'dark' ? 'claro' : 'oscuro'}`}
-            className="p-2.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-all hover:scale-105"
+            className="p-2.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-all"
           >
             {preferences.theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-400 stroke-[2]" />
+              <Sun className="w-4 h-4 text-[var(--warm)] stroke-[2]" />
             ) : (
               <Moon className="w-4 h-4 stroke-[2]" />
             )}

@@ -172,7 +172,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
 
       <div className="flex-1 flex flex-col items-center justify-center my-auto">
         <PhaseIndicator protocol={protocol} currentPhaseState={phaseState} />
-        <BreathingOrb phaseState={phaseState} reducedMotion={preferences.reducedMotion} />
+        <BreathingOrb phaseState={phaseState} phases={protocol.phases} reducedMotion={preferences.reducedMotion} />
 
         <div className="flex items-center gap-6 mt-2 text-xs font-mono font-medium text-[var(--text-muted)]">
           <span className="bg-[var(--bg-surface)] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)]">Ciclo: <strong className="text-[var(--text-primary)]">{engineState?.currentCycle ?? 1}</strong> / {engineState?.totalCycles ?? protocol.defaultCycles}</span>

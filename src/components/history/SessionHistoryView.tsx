@@ -37,7 +37,7 @@ export const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
         {sessions.length > 0 && (
           <button
             onClick={handleClearHistory}
-            className="p-2 text-[var(--text-muted)] hover:text-red-500 rounded-xl hover:bg-red-50 dark:hover:bg-red-950/20 transition-colors"
+            className="p-2 text-[var(--text-muted)] hover:text-[var(--danger)] rounded-xl hover:bg-[var(--danger-soft)] transition-colors"
             title="Borrar historial"
           >
             <Trash2 className="w-4 h-4" />
@@ -121,7 +121,7 @@ export const SessionHistoryView: React.FC<SessionHistoryViewProps> = ({
                   </div>
                   {session.note && (
                     <p className="text-xs text-[var(--text-secondary)] mt-2 bg-[var(--bg-app)] px-2.5 py-1 rounded-lg inline-flex items-center gap-1">
-                      <Heart className="w-3 h-3 text-rose-500" /> {session.note}
+                      <Heart className="w-3 h-3 text-[var(--warm)]" /> {session.note}
                     </p>
                   )}
                 </div>
