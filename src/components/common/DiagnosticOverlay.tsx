@@ -26,7 +26,7 @@ function navegador(): string {
   return `${nav} · ${so} ${v}`.trim();
 }
 
-function pitido(): string {
+async function pitido(): Promise<string> {
   try {
     const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!Ctx) return 'sin audio web';
@@ -38,7 +38,9 @@ function pitido(): string {
     g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.6);
     o.connect(g); g.connect(c.destination);
     o.start(); o.stop(c.currentTime + 0.65);
-    return `estado ${c.state}`;
+    const antes = c.state;
+    await Promise.race([c.resume(), new Promise((r) => setTimeout(r, 800))]);
+    return `al tocar ${antes} → ahora ${c.state}`;
   } catch (e) {
     return `error: ${e instanceof Error ? e.message : String(e)}`;
   }
@@ -105,7 +107,7 @@ export const DiagnosticOverlay: React.FC = () => {
         ))}
       </dl>
       <div className="flex gap-2 mt-2">
-        <button type="button" className="px-3 py-1.5 rounded-full border border-[#f2e9d8]/40" onClick={() => setPrueba(`pitido: ${pitido()}`)}>
+        <button type="button" className="px-3 py-1.5 rounded-full border border-[#f2e9d8]/40" onClick={() => { void pitido().then((r) => setPrueba(`pitido: ${r}`)); }}>
           Probar sonido
         </button>
         <button
