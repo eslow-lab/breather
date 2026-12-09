@@ -21,6 +21,8 @@ export class BreathingEngine {
   private pausedTime: number = 0;
 
   private animationFrameId: number | null = null;
+  private fallbackTimerId: ReturnType<typeof setInterval> | null = null;
+  private lastFrameAt = 0;
 
   constructor(config: EngineConfig) {
     this.protocol = config.protocol;
@@ -102,19 +104,35 @@ export class BreathingEngine {
 
     const tick = () => {
       if (this.status !== 'running') return;
+      this.lastFrameAt = performance.now();
       this.processTick();
       if (this.status === 'running') {
         this.animationFrameId = requestAnimationFrame(tick);
       }
     };
 
+    this.lastFrameAt = performance.now();
     this.animationFrameId = requestAnimationFrame(tick);
+
+    // Safety net: some browsers stop or slow down animation frames (power saving,
+    // hidden pane, background tab). A plain timer keeps the session moving and the
+    // sound cues firing; when frames run normally it does nothing.
+    this.fallbackTimerId = setInterval(() => {
+      if (this.status !== 'running') return;
+      if (performance.now() - this.lastFrameAt > 150) this.processTick();
+    }, 100);
+    // In Node (tests) the timer must not keep the process alive.
+    (this.fallbackTimerId as unknown as { unref?: () => void }).unref?.();
   }
 
   private cancelTick(): void {
     if (this.animationFrameId !== null) {
       cancelAnimationFrame(this.animationFrameId);
       this.animationFrameId = null;
+    }
+    if (this.fallbackTimerId !== null) {
+      clearInterval(this.fallbackTimerId);
+      this.fallbackTimerId = null;
     }
   }
 

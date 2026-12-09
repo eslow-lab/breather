@@ -64,6 +64,18 @@ export class AudioService {
     return this.ctx?.state === 'running';
   }
 
+  /** For the ?diagnostico overlay. */
+  public lastCueAt = 0;
+  public lastCueError = '';
+  public diagnostics(): { context: string; muted: boolean; lastCueAgoMs: number | null; error: string } {
+    return {
+      context: this.ctx ? String(this.ctx.state) : 'sin crear',
+      muted: this.isMuted,
+      lastCueAgoMs: this.lastCueAt ? Math.round(performance.now() - this.lastCueAt) : null,
+      error: this.lastCueError,
+    };
+  }
+
   public unlockAudio(): void {
     this.initContext();
   }
@@ -75,7 +87,8 @@ export class AudioService {
   public playPhaseCue(phaseType: 'inhale' | 'hold' | 'exhale' | 'pause'): void {
     if (this.isMuted) return;
     this.initContext();
-    if (!this.ctx) return;
+    if (!this.ctx) { this.lastCueError = 'el navegador no tiene audio web'; return; }
+    this.lastCueAt = performance.now();
 
     try {
       const now = this.ctx.currentTime;
@@ -120,6 +133,7 @@ export class AudioService {
         osc.stop(now + 1.6);
       }
     } catch (err) {
+      this.lastCueError = err instanceof Error ? err.message : String(err);
       console.warn('Audio playback inhibited by browser policy:', err);
     }
   }

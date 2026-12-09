@@ -14,6 +14,7 @@ import { requiresSafetyConfirmation } from './engine/recommendations';
 import { EXERCISES } from './data/exercises';
 import { usageService } from './services/UsageService';
 import { BetaNotice } from './components/common/Beta';
+import { DiagnosticOverlay, isDiagnosticMode } from './components/common/DiagnosticOverlay';
 
 const PANTALLA: Record<NavTab, string> = { home: 'inicio', explore: 'explorar', history: 'historial', settings: 'ajustes' };
 
@@ -125,6 +126,7 @@ export default function App() {
       )}
 
       <BetaNotice />
+      {isDiagnosticMode() && <DiagnosticOverlay />}
     </div>
   );
 }
