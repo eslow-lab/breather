@@ -16,6 +16,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onRefreshStats,
 }) => {
   const hapticsSupported = isHapticsSupported();
+  const systemReducedMotion =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const handleClear = () => {
     if (window.confirm('¿Seguro que deseas borrar todos los datos locales y preferencias?')) {
       StorageService.clearAllData();
@@ -134,6 +137,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <span className="text-[11px] text-[var(--text-muted)]">
                   El círculo deja de crecer y marca la respiración solo con el color. Se activa también si el teléfono tiene «Reducir movimiento».
                 </span>
+                {systemReducedMotion && (
+                  <span className="text-[11px] text-[var(--warm)] block mt-1" data-testid="system-reduced-motion">
+                    Ahora mismo tu teléfono tiene «Reducir movimiento» activado: el círculo solo cambia de color.
+                  </span>
+                )}
               </div>
             </div>
             <input
@@ -164,6 +172,14 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <Trash2 className="w-4 h-4" />
           Restablecer Datos Locales
         </button>
+
+        {/* Version and maker: lets anyone check which build the phone is running */}
+        <div className="pt-2 pb-4 text-center" data-testid="app-version">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">ESLOW Lab</p>
+          <p className="font-mono text-xs text-[var(--text-muted)] mt-1">
+            Breather {__APP_VERSION__} · {__APP_COMMIT__}
+          </p>
+        </div>
       </div>
     </div>
   );

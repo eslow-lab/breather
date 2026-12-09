@@ -1,5 +1,5 @@
 import React from 'react';
-import { Wind, Moon, Sun, ArrowLeft } from 'lucide-react';
+import { Wind, Moon, Sun } from 'lucide-react';
 import { UserPreferences } from '../../types/session';
 
 interface HeaderProps {
@@ -53,14 +53,6 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          {/* Back to the ESLOW Laboratorio (lab.eslow.es). Relative, so it works in any folder. */}
-          <a
-            href="../"
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4 stroke-[2]" aria-hidden="true" />
-            Laboratorio
-          </a>
           <button
             onClick={toggleTheme}
             aria-label={`Cambiar a modo ${preferences.theme === 'dark' ? 'claro' : 'oscuro'}`}

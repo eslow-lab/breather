@@ -2,6 +2,16 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
+import {execSync} from 'node:child_process';
+
+/** Shown in Ajustes. Set BREATHER_VERSION when building a zip for the server (e.g. v0_5). */
+const APP_VERSION = process.env.BREATHER_VERSION || 'dev';
+let APP_COMMIT = 'local';
+try {
+  APP_COMMIT = execSync('git rev-parse --short HEAD').toString().trim();
+} catch {
+  // not a git checkout
+}
 
 /**
  * Content-Security-Policy for the published build only (the dev server needs an
@@ -34,6 +44,10 @@ function contentSecurityPolicy(): Plugin {
 export default defineConfig(() => {
   return {
     plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+    define: {
+      __APP_VERSION__: JSON.stringify(APP_VERSION),
+      __APP_COMMIT__: JSON.stringify(APP_COMMIT),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),
