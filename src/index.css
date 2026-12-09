@@ -68,6 +68,8 @@
     --phase-hold: var(--amber-deep);
     --phase-exhale: #3f6b5a;
     --phase-pause: var(--stone);
+    --orb-empty: #fbf8f2;
+    --fill-max: 58%;
   }
 
   .dark {
@@ -97,6 +99,8 @@
     --phase-hold: var(--amber);
     --phase-exhale: var(--mineral-mint);
     --phase-pause: var(--field-slate);
+    --orb-empty: #141b17;
+    --fill-max: 42%;
   }
 
   html {
@@ -148,9 +152,17 @@
   background: transparent;
 }
 .orb-body {
-  background-color: color-mix(in srgb, var(--orb-color) 12%, var(--bg-app));
+  overflow: hidden;
+  background-color: var(--orb-empty);
   border: 2px solid color-mix(in srgb, var(--orb-color) 55%, transparent);
   box-shadow: 0 0 56px 6px color-mix(in srgb, var(--orb-color) 18%, transparent);
+}
+.orb-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* Capped so the text on top keeps ≥ 4.5:1 contrast when the orb is full. */
+  background-color: color-mix(in srgb, var(--phase-inhale) var(--fill-max), var(--orb-empty));
 }
 .orb-label {
   position: relative;

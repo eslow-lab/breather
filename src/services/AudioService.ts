@@ -1,20 +1,67 @@
+const GESTURES = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+
 export class AudioService {
   private ctx: AudioContext | null = null;
   private isMuted = false;
 
   constructor() {
-    // Lazy init audio context on first user interaction.
+    // Safari (and every browser on iPhone) only lets audio start inside a real
+    // tap or key press. The session starts a moment *after* the tap, which is too
+    // late, so we unlock on the first gesture anywhere in the page.
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const unlock = () => {
+        this.unlockFromGesture();
+        if (this.ctx?.state === 'running') {
+          GESTURES.forEach((g) => document.removeEventListener(g, unlock, true));
+        }
+      };
+      GESTURES.forEach((g) => document.addEventListener(g, unlock, true));
+      // iOS pauses audio when the screen locks or another app takes the sound.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') this.resumeIfNeeded();
+      });
+    }
+  }
+
+  private createContext(): void {
+    if (this.ctx || typeof window === 'undefined') return;
+    const AudioCtx = window.AudioContext ||
+      (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+    if (AudioCtx) this.ctx = new AudioCtx();
+  }
+
+  private resumeIfNeeded(): void {
+    // 'interrupted' is a Safari-only state (phone call, screen lock).
+    if (this.ctx && (this.ctx.state as string) !== 'running' && (this.ctx.state as string) !== 'closed') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  /** Must run synchronously inside a user gesture. */
+  private unlockFromGesture(): void {
+    this.createContext();
+    if (!this.ctx) return;
+    this.resumeIfNeeded();
+    try {
+      // Older iOS also needs a sound to be started within the gesture: one silent sample.
+      const buffer = this.ctx.createBuffer(1, 1, 22050);
+      const src = this.ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(this.ctx.destination);
+      src.start(0);
+    } catch {
+      // ignore
+    }
   }
 
   private initContext(): void {
-    if (!this.ctx && typeof window !== 'undefined') {
-      const AudioCtx = window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      if (AudioCtx) this.ctx = new AudioCtx();
-    }
-    if (this.ctx && this.ctx.state === 'suspended') {
-      this.ctx.resume().catch(() => {});
-    }
+    this.createContext();
+    this.resumeIfNeeded();
+  }
+
+  /** True once the browser has let the audio start. */
+  public isReady(): boolean {
+    return this.ctx?.state === 'running';
   }
 
   public unlockAudio(): void {

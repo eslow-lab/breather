@@ -1,4 +1,5 @@
 import React from 'react';
+import { isHapticsSupported } from '../../services/HapticsService';
 import { Pause, Play, Volume2, VolumeX, Smartphone, X } from 'lucide-react';
 import { SessionStatus } from '../../types/engine';
 
@@ -47,7 +48,8 @@ export const SessionControls: React.FC<SessionControlsProps> = ({
         {isPaused ? <Play className="w-7 h-7 fill-current ml-0.5" /> : <Pause className="w-7 h-7 fill-current" />}
       </button>
 
-      {/* Haptics Toggle */}
+      {/* Haptics Toggle: only where the browser can vibrate (not on iPhone/iPad) */}
+      {isHapticsSupported() && (
       <button
         onClick={onToggleHaptics}
         aria-label={hapticsEnabled ? 'Desactivar vibración' : 'Activar vibración'}
@@ -59,6 +61,7 @@ export const SessionControls: React.FC<SessionControlsProps> = ({
       >
         <Smartphone className={`w-5 h-5 stroke-[2] ${!hapticsEnabled ? 'line-through' : ''}`} />
       </button>
+      )}
 
       {/* Exit Button */}
       <button

@@ -16,7 +16,7 @@ export const ORB_MAX = 1.0;
 const DATA_MIN = 0.4;
 const DATA_MAX = 1.0;
 /** Size used when the person asks for reduced motion: nothing grows or shrinks. */
-const REDUCED_SCALE = 0.8;
+const REDUCED_SCALE = 0.85;
 
 function getSystemReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -112,7 +112,11 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, 
   const sequence = phases && phases.length > 0 ? phases : [definition];
   const index = phases && phases.length > 0 ? phaseIndex : 0;
 
-  const scale = effectiveReducedMotion ? REDUCED_SCALE : orbScaleAt(sequence, index, progressInPhase);
+  const natural = orbScaleAt(sequence, index, progressInPhase);
+  // How full the lungs are, 0 (empty) to 1 (full). Drives the colour fill, which
+  // also runs with reduced motion: a colour fading in and out is not movement.
+  const level = (natural - ORB_MIN) / (ORB_MAX - ORB_MIN);
+  const scale = effectiveReducedMotion ? REDUCED_SCALE : natural;
   const color = PHASE_COLOR[definition.id] ?? PHASE_COLOR.pause;
   const secondsDisplay = Math.max(0, Math.ceil(remainingInPhase));
 
@@ -125,7 +129,10 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, 
     >
       {/* Halo and body only change size; colour fades slowly between phases. */}
       <div className="orb-halo" style={{ transform: `scale(${scale * 1.12})` }} aria-hidden="true" />
-      <div className="orb-body" style={{ transform: `scale(${scale})` }} aria-hidden="true" />
+      <div className="orb-body" style={{ transform: `scale(${scale})` }} aria-hidden="true">
+        {/* Fills with colour on the inhale, fades back towards white on the exhale. */}
+        <div className="orb-fill" data-testid="orb-fill" style={{ opacity: Math.min(1, Math.max(0, level)).toFixed(3) }} />
+      </div>
 
       {/* Reading text never moves: it sits still on top of the orb. */}
       <div className="orb-label">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { isHapticsSupported } from '../../services/HapticsService';
 import { UserPreferences } from '../../types/session';
 import { Moon, Sun, Monitor, Volume2, Smartphone, Eye, ShieldCheck, Trash2 } from 'lucide-react';
 import { StorageService } from '../../services/StorageService';
@@ -14,6 +15,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdatePreferences,
   onRefreshStats,
 }) => {
+  const hapticsSupported = isHapticsSupported();
   const handleClear = () => {
     if (window.confirm('¿Seguro que deseas borrar todos los datos locales y preferencias?')) {
       StorageService.clearAllData();
@@ -101,15 +103,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   Vibración Háptica
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Pulsos táctiles durante las fases en dispositivos compatibles.
+                  {hapticsSupported
+                    ? 'Pulsos táctiles al cambiar de fase.'
+                    : 'Este navegador no permite vibrar a las webs (iPhone y iPad no lo permiten). Funciona en Android.'}
                 </span>
               </div>
             </div>
             <input
               type="checkbox"
-              checked={preferences.hapticsEnabled}
+              checked={hapticsSupported && preferences.hapticsEnabled}
+              disabled={!hapticsSupported}
+              aria-label="Vibración háptica"
               onChange={(e) => onUpdatePreferences({ ...preferences, hapticsEnabled: e.target.checked })}
-              className="w-5 h-5 accent-[var(--color-accent)] cursor-pointer"
+              className="w-5 h-5 accent-[var(--color-accent)] cursor-pointer disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -126,7 +132,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   Movimiento Reducido
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Sustituye la animación de expansión por cambios sutiles de opacidad.
+                  El círculo deja de crecer y marca la respiración solo con el color. Se activa también si el teléfono tiene «Reducir movimiento».
                 </span>
               </div>
             </div>
