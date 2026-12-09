@@ -8,7 +8,7 @@ export class AudioService {
     // Safari (and every browser on iPhone) only lets audio start inside a real
     // tap or key press. The session starts a moment *after* the tap, which is too
     // late, so we unlock on the first gesture anywhere in the page.
-    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
       const unlock = () => {
         this.unlockFromGesture();
         if (this.ctx?.state === 'running') {

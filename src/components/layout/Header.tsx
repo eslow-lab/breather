@@ -1,5 +1,6 @@
 import React from 'react';
 import { Wind, Moon, Sun } from 'lucide-react';
+import { BetaBadge } from '../common/Beta';
 import { UserPreferences } from '../../types/session';
 
 interface HeaderProps {
@@ -40,8 +41,9 @@ export const Header: React.FC<HeaderProps> = ({
               <Wind className="w-5 h-5 stroke-[2]" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
                 {title || 'Breather'}
+                {!title && <BetaBadge />}
               </h1>
               {!title && (
                 <p className="text-[11px] text-[var(--text-muted)] tracking-wider uppercase font-medium">

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, Moon, Target, RefreshCw, Compass, Play, Clock, ChevronRight } from 'lucide-react';
+import { Sparkles, Moon, Target, RefreshCw, Compass, Play, Clock, ChevronRight, MessageSquare } from 'lucide-react';
+import { FeedbackButton } from '../common/Beta';
 import { ExerciseDefinition, Goal, Protocol } from '../../types/exercise';
 import { UserStats } from '../../types/session';
 import { recommendProtocol } from '../../engine/recommendations';
@@ -64,6 +65,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ stats, exercises, onSelectEx
         <div className="w-px h-8 bg-[var(--border-subtle)]" />
         <div><span className="text-[var(--text-muted)] block text-[10px] uppercase tracking-wider font-medium">Sesiones Esta Semana</span><span className="text-lg font-semibold text-[var(--text-primary)] font-mono">{stats.sessionsThisWeek}</span></div>
       </div>
+
+      <FeedbackButton
+        desde="inicio"
+        className="mt-4 w-full text-left bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--color-accent)] rounded-3xl p-5 flex items-center gap-4 transition-colors"
+      >
+        <span className="p-3 rounded-2xl bg-[var(--color-accent-light)] text-[var(--color-accent)]"><MessageSquare className="w-5 h-5 stroke-[2]" aria-hidden="true" /></span>
+        <span className="flex-1">
+          <span className="block text-sm font-semibold text-[var(--text-primary)]">Envía un comentario</span>
+          <span className="block text-xs text-[var(--text-secondary)]">Breather está en pruebas: cuéntanos qué mejorar</span>
+        </span>
+        <ChevronRight className="w-5 h-5 text-[var(--text-muted)]" aria-hidden="true" />
+      </FeedbackButton>
     </div>
   );
 };

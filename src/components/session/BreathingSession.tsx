@@ -4,6 +4,7 @@ import { EngineState, SessionStatus } from '../../types/engine';
 import { BreathingEngine } from '../../engine/BreathingEngine';
 import { audioService } from '../../services/AudioService';
 import { hapticsService } from '../../services/HapticsService';
+import { usageService } from '../../services/UsageService';
 import { UserPreferences, SessionRecord } from '../../types/session';
 import { BreathingOrb } from './BreathingOrb';
 import { PhaseIndicator } from './PhaseIndicator';
@@ -66,6 +67,9 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
 
     audioService.unlockAudio();
     engine.start();
+    if (preferences.reducedMotion || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) {
+      usageService.accion('movimiento-reducido');
+    }
 
     return () => {
       unsubscribe();
@@ -89,7 +93,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
 
   const handleTogglePlayPause = () => {
     if (!engineRef.current || !engineState) return;
-    if (engineState.status === 'running') engineRef.current.pause();
+    if (engineState.status === 'running') { engineRef.current.pause(); usageService.accion('pausa'); }
     else if (engineState.status === 'paused') {
       audioService.unlockAudio();
       engineRef.current.resume();
@@ -100,6 +104,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
     const nextSound = !soundEnabled;
     setSoundEnabled(nextSound);
     audioService.setMuted(!nextSound);
+    usageService.accion(nextSound ? 'sonido-on' : 'sonido-off');
     onUpdatePreferences({ ...preferences, soundEnabled: nextSound });
   };
 

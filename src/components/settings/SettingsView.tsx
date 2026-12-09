@@ -1,5 +1,7 @@
 import React from 'react';
 import { isHapticsSupported } from '../../services/HapticsService';
+import { usageService } from '../../services/UsageService';
+import { BetaBadge, FeedbackButton } from '../common/Beta';
 import { UserPreferences } from '../../types/session';
 import { Moon, Sun, Monitor, Volume2, Smartphone, Eye, ShieldCheck, Trash2 } from 'lucide-react';
 import { StorageService } from '../../services/StorageService';
@@ -16,6 +18,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onRefreshStats,
 }) => {
   const hapticsSupported = isHapticsSupported();
+  const [compartir, setCompartir] = React.useState(usageService.aceptado());
+  React.useEffect(() => usageService.onCambio(() => setCompartir(usageService.aceptado())), []);
   const systemReducedMotion =
     typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -153,15 +157,34 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Privacy & Data Pledge */}
-        <div className="bg-[var(--color-accent-light)] border border-[var(--border-subtle)] rounded-3xl p-5 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
-          <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            <strong className="text-[var(--text-primary)] block font-semibold mb-0.5">
-              Privacidad de Diseño (Privacy-by-Design)
-            </strong>
-            Breather opera 100% offline-first. Tu historial de sesiones y preferencias se guardan de forma local en tu navegador y nunca se transmiten a servidores externos.
+        {/* Privacy & beta usage data */}
+        <div className="bg-[var(--color-accent-light)] border border-[var(--border-subtle)] rounded-3xl p-5" data-testid="privacidad">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
+            <div className="text-xs text-[var(--text-secondary)] leading-relaxed space-y-2">
+              <strong className="text-[var(--text-primary)] block font-semibold text-sm">Privacidad</strong>
+              <p>Tu historial, tus notas y tus preferencias se guardan solo en este navegador. No salen de aquí.</p>
+              <p>
+                Durante la beta, si lo aceptas, Breather cuenta qué pantallas se abren y qué técnicas se empiezan y se terminan, con un número al azar de este aparato: sin tu nombre, tu IP ni lo que anotas. Es solo para mejorar la app; nunca se vende ni se comparte, y se borra como máximo a los 6 meses.
+              </p>
+            </div>
           </div>
+          <div className="flex items-center justify-between gap-4 mt-4 pt-4 border-t border-[var(--border-subtle)]">
+            <label htmlFor="compartir-uso" className="text-xs font-semibold text-[var(--text-primary)]">
+              Compartir datos de uso anónimos
+            </label>
+            <input
+              id="compartir-uso"
+              type="checkbox"
+              checked={compartir}
+              onChange={(e) => usageService.decide(e.target.checked)}
+              className="w-5 h-5 accent-[var(--color-accent)] cursor-pointer"
+            />
+          </div>
+          <FeedbackButton
+            desde="ajustes"
+            className="mt-4 w-full min-h-[44px] rounded-full border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 hover:border-[var(--color-accent)] transition-colors"
+          />
         </div>
 
         {/* Danger Zone */}
@@ -176,8 +199,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         {/* Version and maker: lets anyone check which build the phone is running */}
         <div className="pt-2 pb-4 text-center" data-testid="app-version">
           <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">ESLOW Lab</p>
-          <p className="font-mono text-xs text-[var(--text-muted)] mt-1">
-            Breather {__APP_VERSION__} · {__APP_COMMIT__}
+          <p className="font-mono text-xs text-[var(--text-muted)] mt-1 flex items-center justify-center gap-2">
+            <span>Breather {__APP_VERSION__} · {__APP_COMMIT__}</span> <BetaBadge />
           </p>
         </div>
       </div>
