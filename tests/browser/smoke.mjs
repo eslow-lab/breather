@@ -45,12 +45,22 @@ function watchPageErrors(page) {
   return () => assert.deepEqual(errors, [], 'Browser JavaScript errors');
 }
 
+// v0_6 · First visit shows the beta notice; answer it like a person would.
+// «Prefiero que no»: the smoke test must not send usage data anywhere.
+async function answerBetaNotice(page) {
+  const notice = page.getByRole('alertdialog', { name: 'Breather está en pruebas' });
+  await notice.waitFor({ timeout: 5000 });
+  await notice.getByRole('button', { name: 'Prefiero que no' }).click();
+  await notice.waitFor({ state: 'detached' });
+}
+
 async function desktopCatalog(browser) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   const assertNoErrors = watchPageErrors(page);
   try {
     await page.goto(origin);
     await page.getByRole('heading', { name: '¿Qué necesitas ahora?' }).waitFor();
+    await answerBetaNotice(page);
     await page.getByRole('navigation', { name: 'Navegación principal' })
       .getByRole('button', { name: 'Explorar' }).click();
     await page.getByRole('heading', { name: 'Catálogo de Técnicas' }).waitFor();
@@ -112,6 +122,7 @@ async function mobileCatalog(browser) {
   try {
     await page.goto(origin);
     await page.getByRole('heading', { name: '¿Qué necesitas ahora?' }).waitFor();
+    await answerBetaNotice(page);
     await page.getByRole('navigation', { name: 'Navegación principal' })
       .getByRole('button', { name: 'Explorar' }).click();
 
