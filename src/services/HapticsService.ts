@@ -1,3 +1,8 @@
+/** iPhone and iPad (Safari, and Brave/Chrome/Firefox on iOS, which use Safari's engine) have no vibration for websites. */
+export function isHapticsSupported(): boolean {
+  return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+}
+
 export class HapticsService {
   private enabled: boolean = true;
 

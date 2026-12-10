@@ -67,7 +67,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             aria-pressed={selectedCategory === cat.id}
             className={`px-4 py-2 rounded-2xl text-xs font-medium whitespace-nowrap transition-all ${
               selectedCategory === cat.id
-                ? 'bg-[var(--color-accent)] text-white shadow-sm'
+                ? 'bg-[var(--color-accent)] text-[var(--on-accent)] shadow-sm'
                 : 'bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)]'
             }`}
           >
@@ -94,7 +94,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   {ex.category}
                 </span>
                 <span className="text-[10px] text-[var(--text-muted)] uppercase tracking-wider flex items-center gap-1">
-                  <Shield className="w-3 h-3 text-emerald-600" /> Nivel: {ex.difficulty}
+                  <Shield className="w-3 h-3 text-[var(--color-accent)]" /> Nivel: {ex.difficulty}
                 </span>
               </span>
               <span className="block text-base font-semibold text-[var(--text-primary)] mb-1">

@@ -1,0 +1,24 @@
+# Breather · lab.eslow.es/breather/
+# Renombrar a .htaccess dentro de la carpeta breather/ del servidor.
+
+# La página (index.html) y version.txt: el navegador pregunta siempre si hay una nueva.
+# Sin esto, el servidor deja guardar la página 10 minutos y se ve la versión anterior.
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|txt)$">
+    Header set Cache-Control "no-cache"
+    Header unset Expires
+  </FilesMatch>
+  # Los archivos de assets/ llevan su huella en el nombre (index-AbC123xy.js): pueden guardarse un año.
+  # Los demás (panel de estadísticas, icono) se revisan en cada visita.
+  <FilesMatch "\.(js|css|svg)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  <FilesMatch "-[A-Za-z0-9_-]{8}\.(js|css|woff2?)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+</IfModule>
+
+DirectoryIndex index.html
+Options -Indexes

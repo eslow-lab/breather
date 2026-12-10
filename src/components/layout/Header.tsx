@@ -1,5 +1,6 @@
 import React from 'react';
 import { Wind, Moon, Sun } from 'lucide-react';
+import { BetaBadge } from '../common/Beta';
 import { UserPreferences } from '../../types/session';
 
 interface HeaderProps {
@@ -40,8 +41,9 @@ export const Header: React.FC<HeaderProps> = ({
               <Wind className="w-5 h-5 stroke-[2]" />
             </div>
             <div>
-              <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
+              <h1 className="text-lg font-semibold tracking-tight text-[var(--text-primary)] flex items-center gap-2">
                 {title || 'Breather'}
+                {!title && <BetaBadge />}
               </h1>
               {!title && (
                 <p className="text-[11px] text-[var(--text-muted)] tracking-wider uppercase font-medium">
@@ -56,10 +58,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={toggleTheme}
             aria-label={`Cambiar a modo ${preferences.theme === 'dark' ? 'claro' : 'oscuro'}`}
-            className="p-2.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-all hover:scale-105"
+            className="p-2.5 rounded-full bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)] transition-all"
           >
             {preferences.theme === 'dark' ? (
-              <Sun className="w-4 h-4 text-amber-400 stroke-[2]" />
+              <Sun className="w-4 h-4 text-[var(--warm)] stroke-[2]" />
             ) : (
               <Moon className="w-4 h-4 stroke-[2]" />
             )}

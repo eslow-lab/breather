@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Header } from './components/layout/Header';
 import { NavigationBar, NavTab } from './components/layout/NavigationBar';
 import { HomeView } from './components/home/HomeView';
@@ -12,6 +12,11 @@ import { UserPreferences, UserStats, SessionRecord } from './types/session';
 import { StorageService } from './services/StorageService';
 import { requiresSafetyConfirmation } from './engine/recommendations';
 import { EXERCISES } from './data/exercises';
+import { usageService } from './services/UsageService';
+import { BetaNotice } from './components/common/Beta';
+import { DiagnosticOverlay, isDiagnosticMode } from './components/common/DiagnosticOverlay';
+
+const PANTALLA: Record<NavTab, string> = { home: 'inicio', explore: 'explorar', history: 'historial', settings: 'ajustes' };
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('home');
@@ -29,6 +34,22 @@ export default function App() {
     else root.classList.remove('dark');
     StorageService.savePreferences(preferences);
   }, [preferences]);
+
+  // Beta: uso anónimo (solo si la persona ha dicho «Entendido»)
+  useEffect(() => { usageService.arranca(); }, []);
+  useEffect(() => {
+    usageService.pantalla(activeSession ? 'sesion' : PANTALLA[activeTab]);
+  }, [activeTab, activeSession]);
+  useEffect(() => {
+    if (activeSession) usageService.accion(`empieza-${activeSession.exercise.id}`);
+  }, [activeSession]);
+  const temaAnterior = useRef(preferences.theme);
+  useEffect(() => {
+    if (temaAnterior.current !== preferences.theme) {
+      usageService.accion(preferences.theme === 'dark' ? 'tema-oscuro' : 'tema-claro');
+      temaAnterior.current = preferences.theme;
+    }
+  }, [preferences.theme]);
 
   const refreshStats = () => setStats(StorageService.getStats());
 
@@ -49,11 +70,13 @@ export default function App() {
   };
 
   const handleCompleteSession = (record: SessionRecord) => {
+    usageService.accion(`completa-${record.exerciseId}`);
     StorageService.saveSession(record);
     refreshStats();
   };
 
   const handleAbortSession = (record: SessionRecord) => {
+    usageService.accion(`sale-${record.exerciseId}`);
     StorageService.saveSession(record);
     refreshStats();
   };
@@ -101,6 +124,9 @@ export default function App() {
           onCancel={() => setPendingSafetySession(null)}
         />
       )}
+
+      <BetaNotice />
+      {isDiagnosticMode() && <DiagnosticOverlay />}
     </div>
   );
 }

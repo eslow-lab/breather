@@ -1,4 +1,8 @@
 import React from 'react';
+import { isHapticsSupported } from '../../services/HapticsService';
+import { usageService } from '../../services/UsageService';
+import { BetaBadge, FeedbackButton } from '../common/Beta';
+import { isDiagnosticMode, setDiagnosticMode } from '../common/DiagnosticOverlay';
 import { UserPreferences } from '../../types/session';
 import { Moon, Sun, Monitor, Volume2, Smartphone, Eye, ShieldCheck, Trash2 } from 'lucide-react';
 import { StorageService } from '../../services/StorageService';
@@ -14,6 +18,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   onUpdatePreferences,
   onRefreshStats,
 }) => {
+  const hapticsSupported = isHapticsSupported();
+  const [compartir, setCompartir] = React.useState(usageService.aceptado());
+  React.useEffect(() => usageService.onCambio(() => setCompartir(usageService.aceptado())), []);
+  const systemReducedMotion =
+    typeof window !== 'undefined' && typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const handleClear = () => {
     if (window.confirm('¿Seguro que deseas borrar todos los datos locales y preferencias?')) {
       StorageService.clearAllData();
@@ -101,15 +111,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   Vibración Háptica
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Pulsos táctiles durante las fases en dispositivos compatibles.
+                  {hapticsSupported
+                    ? 'Pulsos táctiles al cambiar de fase.'
+                    : 'Este navegador no permite vibrar a las webs (iPhone y iPad no lo permiten). Funciona en Android.'}
                 </span>
               </div>
             </div>
             <input
               type="checkbox"
-              checked={preferences.hapticsEnabled}
+              checked={hapticsSupported && preferences.hapticsEnabled}
+              disabled={!hapticsSupported}
+              aria-label="Vibración háptica"
               onChange={(e) => onUpdatePreferences({ ...preferences, hapticsEnabled: e.target.checked })}
-              className="w-5 h-5 accent-[var(--color-accent)] cursor-pointer"
+              className="w-5 h-5 accent-[var(--color-accent)] cursor-pointer disabled:cursor-not-allowed"
             />
           </div>
         </div>
@@ -126,8 +140,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   Movimiento Reducido
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  Sustituye la animación de expansión por cambios sutiles de opacidad.
+                  El círculo deja de crecer y marca la respiración solo con el color.
                 </span>
+                {systemReducedMotion && (
+                  <span className="text-[11px] text-[var(--warm)] block mt-1" data-testid="system-reduced-motion">
+                    Tu teléfono tiene «Reducir movimiento» activado: el círculo se mueve menos y más suave.
+                  </span>
+                )}
               </div>
             </div>
             <input
@@ -139,25 +158,61 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           </div>
         </div>
 
-        {/* Privacy & Data Pledge */}
-        <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-3xl p-5 flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
-          <div className="text-xs text-[var(--text-secondary)] leading-relaxed">
-            <strong className="text-[var(--text-primary)] block font-semibold mb-0.5">
-              Privacidad de Diseño (Privacy-by-Design)
-            </strong>
-            Breather opera 100% offline-first. Tu historial de sesiones y preferencias se guardan de forma local en tu navegador y nunca se transmiten a servidores externos.
+        {/* Privacy & beta usage data */}
+        <div className="bg-[var(--color-accent-light)] border border-[var(--border-subtle)] rounded-3xl p-5" data-testid="privacidad">
+          <div className="flex items-start gap-3">
+            <ShieldCheck className="w-5 h-5 text-[var(--color-accent)] shrink-0 mt-0.5" />
+            <div className="text-xs text-[var(--text-secondary)] leading-relaxed space-y-2">
+              <strong className="text-[var(--text-primary)] block font-semibold text-sm">Privacidad</strong>
+              <p>Tu historial, tus notas y tus preferencias se guardan solo en este navegador. No salen de aquí.</p>
+              <p>
+                Durante la beta, si lo aceptas, Breather cuenta qué pantallas se abren y qué técnicas se empiezan y se terminan, con un número al azar de este aparato: sin tu nombre, tu IP ni lo que anotas. Es solo para mejorar la app; nunca se vende ni se comparte, y se borra como máximo a los 6 meses.
+              </p>
+            </div>
           </div>
+          <div className="flex items-center justify-between gap-4 mt-4 pt-4 border-t border-[var(--border-subtle)]">
+            <label htmlFor="compartir-uso" className="text-xs font-semibold text-[var(--text-primary)]">
+              Compartir datos de uso anónimos
+            </label>
+            <input
+              id="compartir-uso"
+              type="checkbox"
+              checked={compartir}
+              onChange={(e) => usageService.decide(e.target.checked)}
+              className="w-5 h-5 accent-[var(--color-accent)] cursor-pointer"
+            />
+          </div>
+          <FeedbackButton
+            desde="ajustes"
+            className="mt-4 w-full min-h-[44px] rounded-full border border-[var(--border-subtle)] bg-[var(--bg-app)] text-[var(--text-primary)] text-xs font-semibold flex items-center justify-center gap-2 hover:border-[var(--color-accent)] transition-colors"
+          />
         </div>
 
         {/* Danger Zone */}
         <button
           onClick={handleClear}
-          className="w-full py-3.5 px-4 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 text-xs font-medium border border-red-500/20 hover:bg-red-500/20 transition-all flex items-center justify-center gap-2"
+          className="w-full py-3.5 px-4 rounded-2xl bg-[var(--danger-soft)] text-[var(--danger)] text-xs font-medium border border-[var(--danger-line)] hover:bg-[var(--danger-soft)] transition-all flex items-center justify-center gap-2"
         >
           <Trash2 className="w-4 h-4" />
           Restablecer Datos Locales
         </button>
+
+        {/* Version and maker: lets anyone check which build the phone is running */}
+        <div className="pt-2 pb-4 text-center" data-testid="app-version">
+          <p className="font-mono text-xs font-bold uppercase tracking-[0.08em] text-[var(--text-secondary)]">ESLOW Lab</p>
+          <p className="font-mono text-xs text-[var(--text-muted)] mt-1 flex items-center justify-center gap-2">
+            <span>Breather {__APP_VERSION__} · {__APP_COMMIT__}</span> <BetaBadge />
+          </p>
+          {/* Beta: diagnostic overlay switch (to remove or keep for admin once Breather is stable) */}
+          <button
+            type="button"
+            data-testid="diagnostico-boton"
+            onClick={() => setDiagnosticMode(!isDiagnosticMode())}
+            className="mt-3 min-h-[44px] px-4 rounded-full border border-[var(--border-subtle)] font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--color-accent)] transition-colors"
+          >
+            {isDiagnosticMode() ? 'Quitar diagnóstico' : 'Activar diagnóstico'}
+          </button>
+        </div>
       </div>
     </div>
   );

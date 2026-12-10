@@ -132,8 +132,8 @@ export const TechniqueDetailModal: React.FC<TechniqueDetailModalProps> = ({
 
         {/* Safety Warnings & Evidence Notes */}
         <div className="space-y-3 mb-8">
-          <div className="flex items-start gap-2.5 text-xs text-amber-800 dark:text-amber-300 bg-amber-500/10 p-3.5 rounded-2xl border border-amber-500/20">
-            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+          <div className="flex items-start gap-2.5 text-xs text-[var(--warm)] bg-[var(--warm-soft)] p-3.5 rounded-2xl border border-[var(--warm-line)]">
+            <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5 text-[var(--warm)]" />
             <div>
               <strong className="block font-semibold mb-0.5">Seguridad y Confort:</strong>
               {[
@@ -157,7 +157,7 @@ export const TechniqueDetailModal: React.FC<TechniqueDetailModalProps> = ({
           onClick={() => {
             onStartSession(exercise, selectedProtocol);
           }}
-          className="w-full py-4 rounded-2xl bg-[var(--color-accent)] text-white text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-md"
+          className="w-full py-4 rounded-2xl bg-[var(--color-accent)] text-[var(--on-accent)] text-sm font-semibold flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-md"
         >
           <Play className="w-4 h-4 fill-current" />
           Iniciar Sesión ({selectedProtocol.name})

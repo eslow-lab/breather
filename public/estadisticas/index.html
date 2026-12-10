@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Estadísticas · Breather · ESLOW Lab</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="panel.css" />
+</head>
+<body>
+  <main>
+    <p class="kicker">ESLOW Lab · Breather · Beta</p>
+    <h1>Estadísticas</h1>
+
+    <form id="entrar" class="tarjeta" novalidate>
+      <label for="clave">Contraseña del panel</label>
+      <input id="clave" name="clave" type="password" autocomplete="current-password" required />
+      <button type="submit">Entrar</button>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p class="nota">La contraseña está en <code>breather-datos/config.php</code>, en el servidor.</p>
+    </form>
+
+    <section id="datos" hidden>
+      <div class="cifras">
+        <div class="cifra"><b id="c-semana">0</b><span>aparatos esta semana</span></div>
+        <div class="cifra"><b id="c-mes">0</b><span>aparatos en 30 días</span></div>
+        <div class="cifra"><b id="c-vuelven">0</b><span>vuelven otro día</span></div>
+        <div class="cifra"><b id="c-completadas">0</b><span>sesiones terminadas</span></div>
+      </div>
+
+      <h2>Aparatos por día</h2>
+      <div id="g-dias" class="dias" role="img" aria-label="Aparatos por día en los últimos 30 días"></div>
+      <p class="nota" id="t-dias"></p>
+
+      <h2>Técnicas</h2>
+      <table id="t-tecnicas" class="tabla">
+        <thead><tr><th>Técnica</th><th>Empezadas</th><th>Terminadas</th><th>Salidas a medias</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h2>Pantallas</h2>
+      <div id="g-pantallas" class="barras"></div>
+
+      <h2>Otras acciones</h2>
+      <div id="g-acciones" class="barras"></div>
+
+      <div class="columnas">
+        <div><h2>Versión</h2><div id="g-versiones" class="barras"></div></div>
+        <div><h2>Aparato</h2><div id="g-tipos" class="barras"></div></div>
+        <div><h2>Tema</h2><div id="g-temas" class="barras"></div></div>
+      </div>
+
+      <h2>Comentarios <span id="n-com" class="nota"></span></h2>
+      <ul id="comentarios" class="comentarios"></ul>
+
+      <p class="nota" id="pie"></p>
+      <button id="salir" type="button" class="secundario">Salir</button>
+    </section>
+  </main>
+  <script src="panel.js"></script>
+</body>
+</html>

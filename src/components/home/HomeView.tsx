@@ -1,5 +1,6 @@
 import React from 'react';
-import { Sparkles, Moon, Target, RefreshCw, Compass, Play, Clock, ChevronRight } from 'lucide-react';
+import { Sparkles, Moon, Target, RefreshCw, Compass, Play, Clock, ChevronRight, MessageSquare } from 'lucide-react';
+import { FeedbackButton } from '../common/Beta';
 import { ExerciseDefinition, Goal, Protocol } from '../../types/exercise';
 import { UserStats } from '../../types/session';
 import { recommendProtocol } from '../../engine/recommendations';
@@ -15,10 +16,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ stats, exercises, onSelectEx
   const lastExercise = stats.lastExerciseId ? exercises.find((e) => e.id === stats.lastExerciseId) : null;
 
   const goalCards = [
-    { goal: 'calm' as Goal, title: 'CALMARME', subtitle: 'Respiración pausada para acompañar una sensación de calma.', icon: Sparkles, color: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20' },
-    { goal: 'sleep' as Goal, title: 'DORMIR', subtitle: 'Un ritmo respiratorio pausado para preparar el descanso.', icon: Moon, color: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20' },
-    { goal: 'focus' as Goal, title: 'CONCENTRARME', subtitle: 'Un patrón estructurado para sostener la atención.', icon: Target, color: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20' },
-    { goal: 'regulate' as Goal, title: 'REGULARME', subtitle: 'Un patrón guiado para volver a un ritmo cómodo.', icon: RefreshCw, color: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border-sky-500/20' },
+    { goal: 'calm' as Goal, title: 'CALMARME', subtitle: 'Respiración pausada para acompañar una sensación de calma.', icon: Sparkles, color: 'bg-[var(--color-accent-light)] text-[var(--color-accent)]' },
+    { goal: 'sleep' as Goal, title: 'DORMIR', subtitle: 'Un ritmo respiratorio pausado para preparar el descanso.', icon: Moon, color: 'bg-[var(--color-accent-light)] text-[var(--color-accent)]' },
+    { goal: 'focus' as Goal, title: 'CONCENTRARME', subtitle: 'Un patrón estructurado para sostener la atención.', icon: Target, color: 'bg-[var(--color-accent-light)] text-[var(--color-accent)]' },
+    { goal: 'regulate' as Goal, title: 'REGULARME', subtitle: 'Un patrón guiado para volver a un ritmo cómodo.', icon: RefreshCw, color: 'bg-[var(--color-accent-light)] text-[var(--color-accent)]' },
   ];
 
   const handleGoalClick = (goal: Goal) => {
@@ -38,7 +39,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ stats, exercises, onSelectEx
             <div className="p-3 rounded-2xl bg-[var(--color-accent-light)] text-[var(--color-accent)]"><Clock className="w-5 h-5 stroke-[2]" /></div>
             <div><span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)] block">Última Sesión</span><h3 className="text-sm font-semibold text-[var(--text-primary)]">{lastExercise.name}</h3></div>
           </div>
-          <button onClick={() => onSelectExercise(lastExercise, lastExercise.protocols[0])} className="py-2 px-4 rounded-2xl bg-[var(--color-accent)] text-white text-xs font-medium flex items-center gap-1.5 hover:opacity-95 transition-all shadow-sm"><Play className="w-3.5 h-3.5 fill-current" />Continuar</button>
+          <button onClick={() => onSelectExercise(lastExercise, lastExercise.protocols[0])} className="py-2 px-4 rounded-2xl bg-[var(--color-accent)] text-[var(--on-accent)] text-xs font-medium flex items-center gap-1.5 hover:opacity-95 transition-all shadow-sm"><Play className="w-3.5 h-3.5 fill-current" />Continuar</button>
         </div>
       )}
 
@@ -64,6 +65,18 @@ export const HomeView: React.FC<HomeViewProps> = ({ stats, exercises, onSelectEx
         <div className="w-px h-8 bg-[var(--border-subtle)]" />
         <div><span className="text-[var(--text-muted)] block text-[10px] uppercase tracking-wider font-medium">Sesiones Esta Semana</span><span className="text-lg font-semibold text-[var(--text-primary)] font-mono">{stats.sessionsThisWeek}</span></div>
       </div>
+
+      <FeedbackButton
+        desde="inicio"
+        className="mt-4 w-full text-left bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--color-accent)] rounded-3xl p-5 flex items-center gap-4 transition-colors"
+      >
+        <span className="p-3 rounded-2xl bg-[var(--color-accent-light)] text-[var(--color-accent)]"><MessageSquare className="w-5 h-5 stroke-[2]" aria-hidden="true" /></span>
+        <span className="flex-1">
+          <span className="block text-sm font-semibold text-[var(--text-primary)]">Envía un comentario</span>
+          <span className="block text-xs text-[var(--text-secondary)]">Breather está en pruebas: cuéntanos qué mejorar</span>
+        </span>
+        <ChevronRight className="w-5 h-5 text-[var(--text-muted)]" aria-hidden="true" />
+      </FeedbackButton>
     </div>
   );
 };

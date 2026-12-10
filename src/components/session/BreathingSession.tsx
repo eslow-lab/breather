@@ -4,12 +4,19 @@ import { EngineState, SessionStatus } from '../../types/engine';
 import { BreathingEngine } from '../../engine/BreathingEngine';
 import { audioService } from '../../services/AudioService';
 import { hapticsService } from '../../services/HapticsService';
+import { usageService } from '../../services/UsageService';
 import { UserPreferences, SessionRecord } from '../../types/session';
 import { BreathingOrb } from './BreathingOrb';
 import { PhaseIndicator } from './PhaseIndicator';
 import { SessionControls } from './SessionControls';
 import { SessionComplete } from './SessionComplete';
 import { X, Volume2, VolumeX } from 'lucide-react';
+
+/** crypto.randomUUID only exists on HTTPS; fall back so ending a session never crashes on plain HTTP. */
+function newSessionId(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID();
+  return `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
 
 interface BreathingSessionProps {
   exercise: ExerciseDefinition;
@@ -59,11 +66,16 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
     });
 
     audioService.unlockAudio();
+    audioService.setSessionActive(true);
     engine.start();
+    if (preferences.reducedMotion || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) {
+      usageService.accion('movimiento-reducido');
+    }
 
     return () => {
       unsubscribe();
       engine.stop();
+      audioService.setSessionActive(false);
       if (engineRef.current === engine) engineRef.current = null;
     };
   }, [protocol]);
@@ -83,7 +95,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
 
   const handleTogglePlayPause = () => {
     if (!engineRef.current || !engineState) return;
-    if (engineState.status === 'running') engineRef.current.pause();
+    if (engineState.status === 'running') { engineRef.current.pause(); usageService.accion('pausa'); }
     else if (engineState.status === 'paused') {
       audioService.unlockAudio();
       engineRef.current.resume();
@@ -94,6 +106,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
     const nextSound = !soundEnabled;
     setSoundEnabled(nextSound);
     audioService.setMuted(!nextSound);
+    usageService.accion(nextSound ? 'sonido-on' : 'sonido-off');
     onUpdatePreferences({ ...preferences, soundEnabled: nextSound });
   };
 
@@ -113,7 +126,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
     if (state && state.status !== 'completed' && state.totalElapsed > 0) {
       abortRecordedRef.current = true;
       onAbortSession({
-        id: crypto.randomUUID(),
+        id: newSessionId(),
         timestamp: Date.now(),
         exerciseId: exercise.id,
         exerciseName: exercise.name,
@@ -172,7 +185,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
 
       <div className="flex-1 flex flex-col items-center justify-center my-auto">
         <PhaseIndicator protocol={protocol} currentPhaseState={phaseState} />
-        <BreathingOrb phaseState={phaseState} reducedMotion={preferences.reducedMotion} />
+        <BreathingOrb phaseState={phaseState} phases={protocol.phases} reducedMotion={preferences.reducedMotion} />
 
         <div className="flex items-center gap-6 mt-2 text-xs font-mono font-medium text-[var(--text-muted)]">
           <span className="bg-[var(--bg-surface)] px-3 py-1.5 rounded-xl border border-[var(--border-subtle)]">Ciclo: <strong className="text-[var(--text-primary)]">{engineState?.currentCycle ?? 1}</strong> / {engineState?.totalCycles ?? protocol.defaultCycles}</span>

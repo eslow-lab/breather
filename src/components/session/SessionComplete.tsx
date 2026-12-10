@@ -85,7 +85,7 @@ export const SessionComplete: React.FC<SessionCompleteProps> = ({
         {/* Reflection & Mood Picker */}
         <div className="text-left mb-6">
           <label className="text-xs font-semibold uppercase tracking-wider text-[var(--text-muted)] block mb-3 flex items-center gap-1.5">
-            <Heart className="w-3.5 h-3.5 text-rose-500" /> ¿Cómo te sientes ahora?
+            <Heart className="w-3.5 h-3.5 text-[var(--warm)]" /> ¿Cómo te sientes ahora?
           </label>
           <div className="flex flex-wrap gap-2 mb-4">
             {feelings.map((feeling) => (
@@ -94,7 +94,7 @@ export const SessionComplete: React.FC<SessionCompleteProps> = ({
                 onClick={() => setSelectedFeeling(feeling)}
                 className={`px-3.5 py-1.5 rounded-xl text-xs font-medium transition-all ${
                   selectedFeeling === feeling
-                    ? 'bg-[var(--color-accent)] text-white shadow-sm'
+                    ? 'bg-[var(--color-accent)] text-[var(--on-accent)] shadow-sm'
                     : 'bg-[var(--bg-app)] text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] border border-[var(--border-subtle)]'
                 }`}
               >
@@ -114,7 +114,7 @@ export const SessionComplete: React.FC<SessionCompleteProps> = ({
 
         <button
           onClick={handleFinish}
-          className="w-full py-3.5 rounded-2xl bg-[var(--color-accent)] text-white font-medium text-sm flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-sm"
+          className="w-full py-3.5 rounded-2xl bg-[var(--color-accent)] text-[var(--on-accent)] font-medium text-sm flex items-center justify-center gap-2 hover:opacity-95 transition-all shadow-sm"
         >
           Guardar y Continuar
           <ArrowRight className="w-4 h-4 stroke-[2]" />
