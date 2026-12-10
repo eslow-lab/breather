@@ -68,8 +68,13 @@
     --phase-hold: var(--amber-deep);
     --phase-exhale: #3f6b5a;
     --phase-pause: var(--stone);
+    /* Same colours as "r, g, b" for rgba(): no colour mixing function, which iPhones before iOS 16.2 ignore */
+    --phase-inhale-rgb: 10, 112, 73;
+    --phase-hold-rgb: 122, 88, 28;
+    --phase-exhale-rgb: 63, 107, 90;
+    --phase-pause-rgb: 94, 90, 82;
+    --orb-full: #6fa990;
     --orb-empty: #fbf8f2;
-    --fill-max: 58%;
   }
 
   .dark {
@@ -99,8 +104,12 @@
     --phase-hold: var(--amber);
     --phase-exhale: var(--mineral-mint);
     --phase-pause: var(--field-slate);
+    --phase-inhale-rgb: 32, 217, 145;
+    --phase-hold-rgb: 197, 160, 109;
+    --phase-exhale-rgb: 167, 243, 208;
+    --phase-pause-rgb: 117, 134, 124;
+    --orb-full: #196b4a;
     --orb-empty: #141b17;
-    --fill-max: 42%;
   }
 
   html {
@@ -148,21 +157,21 @@
     box-shadow var(--duration-slower) var(--ease-move);
 }
 .orb-halo {
-  border: 1px solid color-mix(in srgb, var(--orb-color) 35%, transparent);
+  border: 1px solid rgba(var(--orb-rgb), 0.35);
   background: transparent;
 }
 .orb-body {
   overflow: hidden;
   background-color: var(--orb-empty);
-  border: 2px solid color-mix(in srgb, var(--orb-color) 55%, transparent);
-  box-shadow: 0 0 56px 6px color-mix(in srgb, var(--orb-color) 18%, transparent);
+  border: 2px solid rgba(var(--orb-rgb), 0.55);
+  box-shadow: 0 0 56px 6px rgba(var(--orb-rgb), 0.18);
 }
 .orb-fill {
   position: absolute;
   inset: 0;
   border-radius: inherit;
   /* Capped so the text on top keeps ≥ 4.5:1 contrast when the orb is full. */
-  background-color: color-mix(in srgb, var(--phase-inhale) var(--fill-max), var(--orb-empty));
+  background-color: var(--orb-full); /* inhale colour pre-mixed with the empty colour */
 }
 .orb-label {
   position: relative;

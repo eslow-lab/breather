@@ -66,6 +66,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
     });
 
     audioService.unlockAudio();
+    audioService.setSessionActive(true);
     engine.start();
     if (preferences.reducedMotion || (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) {
       usageService.accion('movimiento-reducido');
@@ -74,6 +75,7 @@ export const BreathingSession: React.FC<BreathingSessionProps> = ({
     return () => {
       unsubscribe();
       engine.stop();
+      audioService.setSessionActive(false);
       if (engineRef.current === engine) engineRef.current = null;
     };
   }, [protocol]);

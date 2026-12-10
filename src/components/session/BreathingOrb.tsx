@@ -77,10 +77,10 @@ export function orbScaleAt(phases: PhaseDefinition[], phaseIndex: number, progre
 }
 
 const PHASE_COLOR: Record<PhaseType, string> = {
-  inhale: 'var(--phase-inhale)',
-  hold: 'var(--phase-hold)',
-  exhale: 'var(--phase-exhale)',
-  pause: 'var(--phase-pause)',
+  inhale: 'var(--phase-inhale-rgb)',
+  hold: 'var(--phase-hold-rgb)',
+  exhale: 'var(--phase-exhale-rgb)',
+  pause: 'var(--phase-pause-rgb)',
 };
 
 export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, reducedMotion = false }) => {
@@ -100,7 +100,7 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, 
   if (!phaseState) {
     return (
       <div className="orb-stage mt-6 mb-20">
-        <div className="orb-body" style={{ transform: `scale(${REDUCED_SCALE})`, ['--orb-color' as string]: 'var(--phase-pause)' }} />
+        <div className="orb-body" style={{ transform: `scale(${REDUCED_SCALE})`, ['--orb-rgb' as string]: 'var(--phase-pause-rgb)' }} />
         <div className="orb-label">
           <span className="text-sm text-[var(--text-muted)]">Preparando…</span>
         </div>
@@ -123,7 +123,7 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, 
   return (
     <div
       className={`orb-stage mt-6 mb-20 ${effectiveReducedMotion ? 'orb-reduced' : ''}`}
-      style={{ ['--orb-color' as string]: color }}
+      style={{ ['--orb-rgb' as string]: color }}
       data-phase={definition.id}
       data-testid="breathing-orb"
     >
@@ -136,7 +136,7 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, 
 
       {/* Reading text never moves: it sits still on top of the orb. */}
       <div className="orb-label">
-        <span className="font-mono text-xs uppercase tracking-[0.08em] font-bold text-[var(--orb-color)]">{definition.label}</span>
+        <span className="font-mono text-xs uppercase tracking-[0.08em] font-bold text-[rgb(var(--orb-rgb))]">{definition.label}</span>
         <span className="font-mono text-5xl sm:text-6xl font-light tracking-tight text-[var(--text-primary)] my-2 tabular-nums" aria-hidden="true">
           {secondsDisplay < 10 ? `0${secondsDisplay}` : secondsDisplay}
         </span>

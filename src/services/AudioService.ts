@@ -59,6 +59,17 @@ export class AudioService {
     this.resumeIfNeeded();
   }
 
+  /**
+   * iOS 17+ (Safari and every iOS browser): web sounds follow the ring/silent switch.
+   * While a session runs we ask for "playback", like a music app; when it ends we give
+   * the choice back to the system. Other browsers ignore this.
+   */
+  public setSessionActive(active: boolean): void {
+    const nav = typeof navigator !== 'undefined' ? (navigator as unknown as { audioSession?: { type: string } }) : undefined;
+    if (!nav?.audioSession) return;
+    try { nav.audioSession.type = active ? 'playback' : 'auto'; } catch { /* not allowed */ }
+  }
+
   /** True once the browser has let the audio start. */
   public isReady(): boolean {
     return this.ctx?.state === 'running';
