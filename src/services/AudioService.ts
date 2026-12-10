@@ -9,11 +9,10 @@ export class AudioService {
     // tap or key press. The session starts a moment *after* the tap, which is too
     // late, so we unlock on the first gesture anywhere in the page.
     if (typeof window !== 'undefined' && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+      // Kept for the whole visit: iOS puts the audio back to sleep after a session,
+      // a call or the screen lock, and only a new tap can wake it again.
       const unlock = () => {
-        this.unlockFromGesture();
-        if (this.ctx?.state === 'running') {
-          GESTURES.forEach((g) => document.removeEventListener(g, unlock, true));
-        }
+        if (this.ctx?.state !== 'running') this.unlockFromGesture();
       };
       GESTURES.forEach((g) => document.addEventListener(g, unlock, true));
       // iOS pauses audio when the screen locks or another app takes the sound.
@@ -61,13 +60,16 @@ export class AudioService {
 
   /**
    * iOS 17+ (Safari and every iOS browser): web sounds follow the ring/silent switch.
-   * While a session runs we ask for "playback", like a music app; when it ends we give
-   * the choice back to the system. Other browsers ignore this.
+   * From the first session on we ask for "playback", like a music app, and wake the
+   * audio up again at every session start. Other browsers ignore this.
    */
   public setSessionActive(active: boolean): void {
     const nav = typeof navigator !== 'undefined' ? (navigator as unknown as { audioSession?: { type: string } }) : undefined;
-    if (!nav?.audioSession) return;
-    try { nav.audioSession.type = active ? 'playback' : 'auto'; } catch { /* not allowed */ }
+    // Set once and left as is: switching it back at the end of a session made iOS
+    // suspend the audio, so the next session was silent.
+    if (!active || !nav?.audioSession || nav.audioSession.type === 'playback') { this.resumeIfNeeded(); return; }
+    try { nav.audioSession.type = 'playback'; } catch { /* not allowed */ }
+    this.resumeIfNeeded();
   }
 
   /** True once the browser has let the audio start. */
