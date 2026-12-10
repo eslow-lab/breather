@@ -17,6 +17,13 @@ const DATA_MIN = 0.4;
 const DATA_MAX = 1.0;
 /** Size used when the person asks for reduced motion: nothing grows or shrinks. */
 const REDUCED_SCALE = 0.85;
+/**
+ * When the phone asks for reduced motion (iOS «Reducir movimiento», Android «Quitar
+ * animaciones») the orb still breathes — it is the guide, not decoration — but over a
+ * smaller range. Only the app's own switch keeps it completely still.
+ */
+const GENTLE_MIN = 0.78;
+const GENTLE_MAX = 0.94;
 
 function getSystemReducedMotion(): boolean {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
@@ -95,7 +102,7 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, 
     return () => mediaQuery.removeEventListener?.('change', handleChange);
   }, []);
 
-  const effectiveReducedMotion = reducedMotion || systemReducedMotion;
+  const effectiveReducedMotion = reducedMotion; // app switch only: orb still
 
   if (!phaseState) {
     return (
@@ -116,7 +123,11 @@ export const BreathingOrb: React.FC<BreathingOrbProps> = ({ phaseState, phases, 
   // How full the lungs are, 0 (empty) to 1 (full). Drives the colour fill, which
   // also runs with reduced motion: a colour fading in and out is not movement.
   const level = (natural - ORB_MIN) / (ORB_MAX - ORB_MIN);
-  const scale = effectiveReducedMotion ? REDUCED_SCALE : natural;
+  const scale = effectiveReducedMotion
+    ? REDUCED_SCALE
+    : systemReducedMotion
+      ? GENTLE_MIN + (GENTLE_MAX - GENTLE_MIN) * Math.min(1, Math.max(0, level))
+      : natural;
   const color = PHASE_COLOR[definition.id] ?? PHASE_COLOR.pause;
   const secondsDisplay = Math.max(0, Math.ceil(remainingInPhase));
 

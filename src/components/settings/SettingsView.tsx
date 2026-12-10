@@ -139,11 +139,11 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   Movimiento Reducido
                 </span>
                 <span className="text-[11px] text-[var(--text-muted)]">
-                  El círculo deja de crecer y marca la respiración solo con el color. Se activa también si el teléfono tiene «Reducir movimiento».
+                  El círculo deja de crecer y marca la respiración solo con el color.
                 </span>
                 {systemReducedMotion && (
                   <span className="text-[11px] text-[var(--warm)] block mt-1" data-testid="system-reduced-motion">
-                    Ahora mismo tu teléfono tiene «Reducir movimiento» activado: el círculo solo cambia de color.
+                    Tu teléfono tiene «Reducir movimiento» activado: el círculo se mueve menos y más suave.
                   </span>
                 )}
               </div>
