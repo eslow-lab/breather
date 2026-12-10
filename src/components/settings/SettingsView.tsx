@@ -2,6 +2,7 @@ import React from 'react';
 import { isHapticsSupported } from '../../services/HapticsService';
 import { usageService } from '../../services/UsageService';
 import { BetaBadge, FeedbackButton } from '../common/Beta';
+import { isDiagnosticMode, setDiagnosticMode } from '../common/DiagnosticOverlay';
 import { UserPreferences } from '../../types/session';
 import { Moon, Sun, Monitor, Volume2, Smartphone, Eye, ShieldCheck, Trash2 } from 'lucide-react';
 import { StorageService } from '../../services/StorageService';
@@ -202,6 +203,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           <p className="font-mono text-xs text-[var(--text-muted)] mt-1 flex items-center justify-center gap-2">
             <span>Breather {__APP_VERSION__} · {__APP_COMMIT__}</span> <BetaBadge />
           </p>
+          {/* Beta: diagnostic overlay switch (to remove or keep for admin once Breather is stable) */}
+          <button
+            type="button"
+            data-testid="diagnostico-boton"
+            onClick={() => setDiagnosticMode(!isDiagnosticMode())}
+            className="mt-3 min-h-[44px] px-4 rounded-full border border-[var(--border-subtle)] font-mono text-xs text-[var(--text-secondary)] hover:border-[var(--color-accent)] transition-colors"
+          >
+            {isDiagnosticMode() ? 'Quitar diagnóstico' : 'Activar diagnóstico'}
+          </button>
         </div>
       </div>
     </div>

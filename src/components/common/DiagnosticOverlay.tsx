@@ -8,8 +8,23 @@ import { audioService } from '../../services/AudioService';
  * Nothing is sent anywhere.
  */
 
-export const isDiagnosticMode = (): boolean =>
-  typeof location !== 'undefined' && /(^|[?&])diagnostico\b/.test(location.search);
+const K_DIAG = 'breather_diagnostico';
+
+/** On with ?diagnostico in the address, or with the switch in Ajustes (kept on this device). */
+export const isDiagnosticMode = (): boolean => {
+  if (typeof location !== 'undefined' && /(^|[?&])diagnostico\b/.test(location.search)) return true;
+  try { return localStorage.getItem(K_DIAG) === '1'; } catch { return false; }
+};
+
+/** Beta only: switch from Ajustes. Reloads so the overlay starts clean. */
+export const setDiagnosticMode = (on: boolean): void => {
+  try { if (on) localStorage.setItem(K_DIAG, '1'); else localStorage.removeItem(K_DIAG); } catch { /* sin almacén */ }
+  if (!on && typeof location !== 'undefined' && /(^|[?&])diagnostico\b/.test(location.search)) {
+    location.replace(location.pathname);
+    return;
+  }
+  location.reload();
+};
 
 const errores: string[] = [];
 if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && isDiagnosticMode()) {
