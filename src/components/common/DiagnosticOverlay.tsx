@@ -92,7 +92,7 @@ export const DiagnosticOverlay: React.FC = () => {
   return (
     <div
       data-testid="diagnostico"
-      className="fixed top-2 left-2 right-2 z-[400] mx-auto max-w-md rounded-xl bg-[rgba(13,18,20,0.88)] text-[#f2e9d8] p-3 font-mono text-[11px] leading-snug shadow-2xl"
+      className="pointer-events-none fixed top-2 left-2 right-2 z-[400] mx-auto max-w-md rounded-xl bg-[rgba(13,18,20,0.88)] text-[#f2e9d8] p-3 font-mono text-[11px] leading-snug shadow-2xl"
     >
       <div className="flex items-center justify-between mb-1">
         <b className="uppercase tracking-[0.08em]">Diagnóstico · Breather</b>
@@ -106,7 +106,7 @@ export const DiagnosticOverlay: React.FC = () => {
           </React.Fragment>
         ))}
       </dl>
-      <div className="flex gap-2 mt-2">
+      <div className="flex gap-2 mt-2 pointer-events-auto">
         <button type="button" className="px-3 py-1.5 rounded-full border border-[#f2e9d8]/40" onClick={() => { void pitido().then((r) => setPrueba(`pitido: ${r}`)); }}>
           Probar sonido
         </button>
